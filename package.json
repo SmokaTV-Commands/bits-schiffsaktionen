@@ -1,0 +1,11 @@
+{
+  "name": "bits-schiffsaktionen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zuschauer cheeren Bits, dein Schiff in Star Citizen reagiert (Fan-Projekt, nicht von CIG)",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "protobufjs": "^8.8.1"
+  }
+}

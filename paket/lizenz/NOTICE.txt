@@ -1,0 +1,10 @@
+﻿Bits-Schiffsaktionen 1.0.0 - Drittsoftware
+
+- Node.js (MIT-Lizenz und Lizenzen der enthaltenen Komponenten), https://nodejs.org - mitgelieferte Laufzeit unter runtime\node.exe (Lizenz: NODEJS-LICENSE.txt)
+- @grpc/grpc-js (Apache-2.0) und protobufjs (BSD-3-Clause), eingebuendelt in app\app.js (Lizenzen: GRPC-JS-LICENSE-Apache-2.0.txt, PROTOBUFJS-LICENSE.txt)
+- Die Protokoll-Definitionen (.proto) der lokalen Spiel-Telemetrie stammen aus dem Projekt zolij/verse-data-gateway
+  (Apache-2.0, https://github.com/zolij/verse-data-gateway); sie sind aus dem Spiel rekonstruiert, nicht offiziell.
+  Die Spiel-Schnittstelle (Game Telemetry) ist von Cloud Imperium Games fuer Zusatzprogramme freigegeben.
+- Keine Schriften, Bilder, Icons oder Key-Art von CIG/RSI. Die Einblendung nutzt nur Systemschriften (Bahnschrift/Segoe UI).
+
+Star Citizen ist eine Marke von Cloud Imperium Games. Dieses Programm ist ein Fan-Projekt (nicht von CIG) und steht in keiner Verbindung zu CIG oder RSI.

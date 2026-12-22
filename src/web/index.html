@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bits-Schiffsaktionen</title>
+<style>
+  :root { --bg:#10141a; --kart:#171d26; --linie:#2a3442; --text:#e6edf5; --dim:#8a99ab; --akz:#ffb454; --gut:#6fd08c; --schlecht:#ff6b5e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 "Segoe UI", Arial, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 22px 18px 60px; }
+  h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: .04em; } h1 span { color: var(--akz); }
+  .sub { color: var(--dim); font-size: 13px; margin-bottom: 18px; }
+  section { background: var(--kart); border: 1px solid var(--linie); border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
+  h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--akz); font-weight: 600; }
+  .zeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+  .punkt { width: 10px; height: 10px; border-radius: 50%; background: #566; display: inline-block; flex: none; }
+  .punkt.gut { background: var(--gut); } .punkt.schlecht { background: var(--schlecht); } .punkt.warn { background: var(--akz); }
+  button { background: #243040; color: var(--text); border: 1px solid #36465a; border-radius: 4px; padding: 7px 14px; font: inherit; cursor: pointer; }
+  button:hover { background: #2d3c50; } button:disabled { opacity: .5; cursor: default; }
+  button.haupt { background: var(--akz); color: #1a1205; border-color: var(--akz); font-weight: 600; }
+  input[type=text], input[type=number], input[type=password] { background: #0e1218; color: var(--text); border: 1px solid #36465a; border-radius: 4px; padding: 6px 8px; font: inherit; }
+  input[type=number] { width: 90px; } input.breit { width: 100%; max-width: 420px; }
+  #grossknopf { width: 100%; padding: 22px 10px; font-size: 22px; font-weight: 700; letter-spacing: .12em; border-radius: 6px; }
+  #grossknopf.an { background: #1f4a31; border-color: var(--gut); color: #d8ffe6; } #grossknopf.aus { background: #5a1f1a; border-color: var(--schlecht); color: #ffe0dc; }
+  table { width: 100%; border-collapse: collapse; } th { text-align: left; color: var(--dim); font-weight: 500; font-size: 12px; padding: 4px 6px; } td { padding: 6px; border-top: 1px solid var(--linie); }
+  .dim { color: var(--dim); } .klein { font-size: 12.5px; }
+  #meldung { margin-top: 8px; min-height: 20px; } .fehler { color: var(--schlecht); } .erfolg { color: var(--gut); }
+  .code { font: 700 28px/1 Consolas, monospace; letter-spacing: .25em; color: var(--akz); }
+  #protokoll { font: 12.5px/1.5 Consolas, monospace; max-height: 190px; overflow: auto; color: #b9c6d4; }
+  #protokoll div.ok { color: var(--gut); } #protokoll div.nichts { color: var(--akz); } #protokoll div.fehler { color: var(--schlecht); }
+  textarea { width: 100%; height: 130px; background: #0e1218; color: var(--text); border: 1px solid #36465a; border-radius: 4px; padding: 8px; font: 13px Consolas, monospace; }
+  a { color: var(--akz); }
+</style></head>
+<body><main>
+<h1>BITS<span>·</span>SCHIFFSAKTIONEN</h1>
+<div class="sub">Zuschauer cheeren Bits – dein Schiff in Star Citizen reagiert. Läuft komplett auf deinem PC. Fan-Projekt, nicht von CIG.</div>
+
+<section>
+  <h2>Gesamtschalter</h2>
+  <button id="grossknopf" class="an" onclick="umschalten()">…</button>
+  <div class="klein dim" style="margin-top:6px">AUS = Not-Aus: nichts wird mehr ausgelöst und alle Wartenden werden gelöscht.</div>
+</section>
+
+<section>
+  <h2>Status</h2>
+  <div class="zeile"><span class="punkt" id="pT"></span><b>Twitch:</b> <span id="tText"></span></div>
+  <div class="zeile"><span class="punkt" id="pS"></span><b>Spiel:</b> <span id="sText"></span></div>
+  <div class="zeile"><span class="punkt" id="pW"></span><b>Warteschlange:</b> <span id="wText"></span></div>
+</section>
+
+<section>
+  <h2>1 · Twitch verbinden</h2>
+  <div id="idBox" class="zeile"><span>Twitch Client-ID:</span><input type="password" id="clientId" class="breit" placeholder="deine Client-ID (siehe LIESMICH)" autocomplete="off"><button type="button" id="idAuge" title="kurz anzeigen" onclick="augeUm('clientId',this)">👁</button><button onclick="speichereId()">Speichern</button></div>
+  <div class="zeile"><button class="haupt" id="loginKnopf" onclick="twitchLogin()">Mit Twitch verbinden</button><button id="logoutKnopf" onclick="twitchLogout()">Trennen</button></div>
+  <div id="codeBox" style="display:none;margin-top:8px">Öffne <a id="codeUrl" href="#" target="_blank" rel="noopener"></a> und gib diesen Code ein:<div class="code" id="codeText" style="margin-top:6px"></div></div>
+  <div class="klein dim" style="margin-top:8px">Du meldest dich selbst bei Twitch an (Zugriff nur „bits:read“ auf deinen Kanal). Der Zugang bleibt verschlüsselt auf diesem PC.</div>
+</section>
+
+<section>
+  <h2>2 · Spiel (Star Citizen)</h2>
+  <div class="zeile"><span>Game-Telemetry-Passphrase:</span><input type="password" id="pass" class="breit" placeholder="aus dem Spiel kopieren" autocomplete="off"><button type="button" title="kurz anzeigen" onclick="augeUm('pass',this)">👁</button><button onclick="speicherePass()">Speichern</button></div>
+  <div class="zeile"><span>Port:</span><input type="number" id="spielPort" value="2942" style="width:90px"><span class="klein dim">(normalerweise 2942)</span></div>
+  <div class="klein dim">Im Spiel: Optionen → Comms, FOIP, VR &amp; Head Tracking → „Game Telemetry“ = Yes und „Game Telemetry Actions“ = Yes. Die Passphrase steht dort darunter.</div>
+</section>
+
+<section>
+  <h2>3 · Aktionen und Preise</h2>
+  <table><thead><tr><th>An</th><th>Aktion</th><th>Bits</th><th></th></tr></thead><tbody id="tab"></tbody></table>
+  <div class="zeile" style="margin-top:10px"><span>Abklingzeit (alle Aktionen zusammen):</span><input type="number" id="abkling" min="0" max="600" step="1"><span>Sekunden</span>
+    <span style="margin-left:16px">Warteschlange:</span><input type="number" id="queue" min="0" max="50" step="1"><span>wartende Aktionen</span></div>
+  <div class="zeile"><button class="haupt" onclick="speichere()">Einstellungen speichern</button><button onclick="standardPreise()">Standardpreise</button></div>
+  <div id="meldung"></div>
+  <div class="klein dim">Nur der genaue Betrag löst aus. Jeder Betrag darf nur einmal vorkommen. Anonyme Cheers erscheinen als „Anonym“. Power-up-Bits lösen nichts aus.</div>
+</section>
+
+<section>
+  <h2>4 · OBS-Einblendung</h2>
+  <div class="zeile"><span>Browserquelle in OBS, URL:</span><input type="text" id="ovUrl" class="breit" readonly onclick="this.select()"><button onclick="kopiere('ovUrl')">Kopieren</button></div>
+  <div class="klein dim">Breite 1920, Höhe 1080. Die Einblendung ist unten links; „Bordsysteme offline“ erscheint dezent, wenn das Spiel nicht bereit oder die App aus ist.</div>
+</section>
+
+<section>
+  <h2>Test (ohne echte Bits)</h2>
+  <div class="zeile"><select id="tKey"></select><input type="text" id="tName" value="Testperson" style="width:150px" maxlength="25">
+    <label><input type="checkbox" id="tAnonym"> Anonym</label>
+    <label><input type="checkbox" id="tOhne"> nur Einblendung, nichts im Spiel</label></div>
+  <div class="zeile"><button onclick="test()">Test-Cheer senden</button><span id="tErg" class="dim"></span></div>
+  <div class="klein dim">Der Test läuft durch dieselbe Strecke wie ein echter Cheer (Preis, Abklingzeit, Schlange, Zustandsprüfung). Ohne Haken wird die Aktion wirklich im Spiel ausgelöst.</div>
+</section>
+
+<section>
+  <h2>Panel-Text für deine Twitch-Seite</h2>
+  <textarea id="panel" readonly></textarea>
+  <div class="zeile"><button onclick="kopiere('panel')">Kopieren</button></div>
+</section>
+
+<section><h2>Protokoll</h2><div id="protokoll"></div></section>
+<div class="klein dim">Fan-Projekt, nicht von Cloud Imperium Games. Star Citizen ist eine Marke von CIG. Mehr siehe LIESMICH.</div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let S = null, geladen = false, bearbeitet = false;
+const post = (pfad, daten) => fetch(pfad, { method: "POST", headers: { "Content-Type": "application/json", "X-Bits-App": "1" }, body: JSON.stringify(daten || {}) }).then(async r => ({ status: r.status, d: await r.json().catch(() => ({})) }));
+const el = (tag, props, ...kids) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const k of kids) e.append(k); return e; };
+
+function baueTabelle() {
+  const tb = $("tab"); tb.textContent = ""; $("tKey").textContent = "";
+  for (const a of S.aktionenListe) {
+    const c = S.einst.aktionen[a.key];
+    const an = el("input", { type: "checkbox", checked: c.an, id: "an_" + a.key }), preis = el("input", { type: "number", min: 1, max: 100000, step: 1, value: c.preis, id: "pr_" + a.key });
+    an.oninput = preis.oninput = () => { bearbeitet = true; };
+    tb.append(el("tr", {}, el("td", {}, an), el("td", {}, a.label), el("td", {}, preis), el("td", { className: "dim klein" }, "Standard " + a.standardPreis)));
+    $("tKey").append(el("option", { value: a.key }, a.label));
+  }
+  $("abkling").value = S.einst.abklingSek; $("queue").value = S.einst.queueMax; $("spielPort").value = S.einst.spielPort; $("clientId").value = S.einst.twitchClientId || "";
+  $("ovUrl").value = S.overlayUrl;
+  ["abkling", "queue"].forEach(i => { $(i).oninput = () => { bearbeitet = true; }; });
+}
+function panelText() {
+  const z = S.aktionenListe.filter(a => S.einst.aktionen[a.key].an).map(a => `${S.einst.aktionen[a.key].preis} Bits – ${a.label}`);
+  $("panel").value = "🚀 BITS-SCHIFFSAKTIONEN\nCheere den genauen Betrag und mein Schiff reagiert:\n\n" + z.join("\n") + `\n\nNur der genaue Betrag löst aus, ${S.einst.abklingSek} Sekunden Abklingzeit. Geht eine Aktion gerade nicht (z. B. zu Fuß keine Triebwerke), passiert nichts. Steht im Stream „Bordsysteme offline“, ist die Funktion pausiert.`;
+}
+function zeige() {
+  const m = S.motor, t = S.twitch;
+  const g = $("grossknopf"); g.className = m.aktiv ? "an" : "aus"; g.textContent = m.aktiv ? "● AN – zum Ausschalten klicken (NOT-AUS)" : "■ AUS – zum Einschalten klicken";
+  $("tText").textContent = t.text + (t.login && t.zustand === "verbunden" ? "" : ""); $("pT").className = "punkt " + (t.zustand === "verbunden" ? "gut" : t.zustand === "fehler" ? "schlecht" : "warn");
+  $("sText").textContent = m.spielBereit ? "bereit (Aktionen verfügbar)" : m.spielGrund; $("pS").className = "punkt " + (m.spielBereit ? "gut" : "schlecht");
+  $("wText").textContent = `${m.wartend} wartend` + (m.abklingNochMs > 0 ? ` · Abklingzeit noch ${Math.ceil(m.abklingNochMs / 1000)} s` : "") + (m.laeuft ? " · führt gerade aus" : ""); $("pW").className = "punkt " + (m.aktiv ? "gut" : "schlecht");
+  $("codeBox").style.display = t.zustand === "code" ? "block" : "none";
+  if (t.zustand === "code") { $("codeText").textContent = t.code; $("codeUrl").textContent = t.url; $("codeUrl").href = t.url; }
+  $("idBox").style.display = S.einst.clientIdImPaket ? "none" : "flex";
+  $("loginKnopf").disabled = t.zustand === "code" || t.zustand === "verbunden"; $("logoutKnopf").disabled = !t.verbundenMitKonto;
+  const p = $("protokoll"); p.textContent = "";
+  for (const e of m.protokoll) p.append(el("div", { className: e.art }, new Date(e.t).toLocaleTimeString("de-DE") + "  " + e.text));
+  if (!$("pass").value) $("pass").placeholder = S.passphraseGesetzt ? "gespeichert (zum Ändern neu einfügen)" : "aus dem Spiel kopieren";
+}
+async function lade() {
+  try {
+    S = await (await fetch("/api/status", { cache: "no-store" })).json();
+    if (!geladen) { geladen = true; baueTabelle(); }
+    panelText(); zeige();
+  } catch { document.title = "Bits-Schiffsaktionen (Programm nicht erreichbar)"; }
+}
+function meld(text, gut) { const m = $("meldung"); m.className = gut ? "erfolg" : "fehler"; m.textContent = text; }
+async function speichere() {
+  const aktionen = {};
+  for (const a of S.aktionenListe) aktionen[a.key] = { an: $("an_" + a.key).checked, preis: $("pr_" + a.key).value === "" ? NaN : Number($("pr_" + a.key).value) };
+  const r = await post("/api/einstellungen", { aktionen, abklingSek: Number($("abkling").value), queueMax: Number($("queue").value), spielPort: Number($("spielPort").value) });
+  if (r.d.ok) { bearbeitet = false; meld("Gespeichert.", true); await lade(); } else meld((r.d.fehler || ["Fehler"]).join(" "), false);
+}
+function standardPreise() { for (const a of S.aktionenListe) { $("pr_" + a.key).value = a.standardPreis; $("an_" + a.key).checked = true; } $("abkling").value = 15; $("queue").value = 5; bearbeitet = true; meld("Standardwerte eingesetzt – noch „Einstellungen speichern“ klicken.", true); }
+async function umschalten() { await post("/api/aktiv", { an: !S.motor.aktiv }); await lade(); }
+function augeUm(id, b) { const i = $(id); const zeigen = i.type === "password"; i.type = zeigen ? "text" : "password"; b.textContent = zeigen ? "🙈" : "👁"; if (zeigen) setTimeout(() => { i.type = "password"; b.textContent = "👁"; }, 5000); }
+async function speichereId() { const r = await post("/api/einstellungen", { twitchClientId: $("clientId").value }); if (r.d.ok) { await lade(); alert("Client-ID gespeichert."); } else alert((r.d.fehler || []).join(" ")); }
+async function twitchLogin() { const r = await post("/api/twitch/login"); if (!r.d.ok) alert(r.d.fehler || "Fehler"); await lade(); }
+async function twitchLogout() { await post("/api/twitch/logout"); await lade(); }
+async function speicherePass() { const v = $("pass").value.trim(); if (!v) return; const r = await post("/api/passphrase", { passphrase: v }); if (r.d.ok) { $("pass").value = ""; await lade(); } else alert((r.d.fehler || []).join(" ")); }
+async function test() {
+  const r = await post("/api/test", { key: $("tKey").value, name: $("tName").value, anonym: $("tAnonym").checked, ohneSpiel: $("tOhne").checked });
+  $("tErg").textContent = r.d.ok ? (r.d.ergebnis === "eingereiht" ? "eingereiht" : "ignoriert: " + ({ voll: "Warteschlange voll", offline: "Bordsysteme offline", aus: "App ist AUS", kein_preis: "kein Preis passt", doppelt: "doppelt" }[r.d.grund] || r.d.grund)) : (r.d.fehler || ["Fehler"]).join(" ");
+  await lade();
+}
+function kopiere(id) { const e = $(id); e.select(); try { navigator.clipboard.writeText(e.value); } catch { document.execCommand("copy"); } }
+lade(); setInterval(() => { if (!bearbeitet || !geladen) lade(); else lade(); }, 1000);
+</script></body></html>

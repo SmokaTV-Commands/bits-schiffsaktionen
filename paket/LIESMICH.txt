@@ -1,0 +1,85 @@
+﻿BITS-SCHIFFSAKTIONEN - Zuschauer cheeren Bits, dein Schiff in Star Citizen reagiert
+=====================================================================================
+Kostenlos, laeuft komplett auf deinem PC (ohne Installation, ohne Adminrechte). Fan-Projekt, nicht von CIG.
+
+Was passiert: Ein Zuschauer cheert einen genauen Betrag (z. B. 69 Bits) -> dein Schiff schaltet z. B. das Fahrwerk,
+in OBS erscheint kurz sein Name und die Aktion. Standard-Preise (frei aenderbar):
+  33 Licht an/aus - 69 Fahrwerk ein/aus - 111 Decoupled umschalten - 169 Quantum-Drive spoolen
+  222 Schilde aus - 269 Triebwerke aus - 333 Power aus
+
+0. VORBEREITUNG
+   ZIP in einen eigenen Ordner entpacken (z. B. C:\Bits-Schiffsaktionen), nicht direkt aus dem ZIP starten.
+   Kam das ZIP aus dem Internet/Chat? Dann vorher: Rechtsklick auf die ZIP-Datei -> Eigenschaften -> unten "Zulassen" -> OK.
+   Doppelklick auf  Bits-Schiffsaktionen-starten.cmd . Ein schwarzes Fenster bleibt offen (nicht schliessen), die
+   Einstellungsseite oeffnet sich im Browser (http://127.0.0.1:47321/). Windows fragt evtl. nach der Firewall: "Abbrechen"
+   reicht, es ist rein lokal. Port belegt? Dann: Bits-Schiffsaktionen-starten.cmd 47400  (in einer Eingabeaufforderung).
+
+1. TWITCH VERBINDEN (einmalig)
+   Du brauchst eine eigene, kostenlose Twitch-"Anwendung" (nur ein Schluessel, kein Geheimnis):
+   a) https://dev.twitch.tv/console -> "Anwendung registrieren" (Twitch verlangt dafuer Zwei-Faktor-Anmeldung im Konto).
+   b) Name: irgendein eindeutiger Name (z. B. MeinBitsSchiff). OAuth-Weiterleitungs-URL: http://localhost
+      Kategorie: Application Integration. Client-Typ: "Oeffentlich" (Public)  <-- wichtig!
+   c) Anlegen -> "Verwalten" -> die "Client-ID" kopieren.
+   d) In der App bei "1 - Twitch verbinden" die Client-ID einfuegen -> Speichern -> "Mit Twitch verbinden".
+   e) Es erscheint ein Code und ein Link. Link oeffnen, Code eingeben, bestaetigen (Zugriff nur "bits:read" auf deinen Kanal).
+   Danach steht oben "Verbunden als <dein Name>". Den Zugang speichert die App verschluesselt auf deinem PC
+   (%APPDATA%\Bits-Schiffsaktionen\). "Trennen" loescht ihn wieder.
+
+2. TELEMETRIE IM SPIEL EINSCHALTEN
+   Star Citizen 5.0 oder neuer. Optionen -> Comms, FOIP, VR & Head Tracking:
+   - "Game Telemetry" = Yes   - "Game Telemetry Actions" = Yes   - "Local Services Access" = Local Only
+   Darunter steht die "Game Telemetry Passphrase". Kopieren und in der App bei "2 - Spiel" einfuegen -> Speichern.
+   (Erzeugt das Spiel die Passphrase neu, einfach neu einfuegen.) Danach muss bei "Spiel:" "bereit" stehen.
+   Ohne laufendes Spiel (oder mit Actions = No) steht in OBS dezent "Bordsysteme offline" und es wird nichts ausgeloest.
+
+3. PREISE UND REGELN (Abschnitt "3 - Aktionen und Preise")
+   Aktionen einzeln an/aus, Preise frei (jeder Betrag nur einmal, 1 bis 100000). Abklingzeit Standard 15 s (mindestens 2 s),
+   Warteschlange Standard 5 (weitere Cheers werden verworfen). Wichtig: "Einstellungen speichern" klicken.
+   Nur der GENAUE Betrag loest aus. Anonyme Cheers erscheinen als "Anonym". Power-up-Bits loesen nie etwas aus.
+   Geht eine Aktion gerade nicht (zu Fuss, Schilde schon aus, Fahrwerk in Bewegung ...), passiert nichts - ohne Erstattung.
+   Der grosse Schalter ganz oben ist dein NOT-AUS: AUS = nichts wird mehr ausgeloest, die Warteschlange wird geleert.
+
+4. OBS-EINBLENDUNG
+   OBS -> Quelle hinzufuegen -> Browser. URL: http://127.0.0.1:47321/overlay (steht auch in der App, "Kopieren").
+   Breite 1920, Hoehe 1080, nichts weiter (Hintergrund ist transparent). Die Einblendung sitzt unten links.
+   Die App muss laufen, damit die Quelle etwas zeigt.
+
+5. TESTEN (ohne echte Bits)
+   Unten in der App "Test": Aktion waehlen -> "Test-Cheer senden". Mit Haken "nur Einblendung, nichts im Spiel" siehst du
+   nur die OBS-Einblendung. Ohne Haken wird die Aktion WIRKLICH im Spiel ausgeloest (du musst im Schiff sitzen).
+   Der Test laeuft durch dieselbe Strecke wie ein echter Cheer. Ein echter Cheer: einmal selbst den kleinsten Betrag
+   (33 Bits, oder deinen Preis) in deinem Kanal cheeren - Bits sind echtes Geld; alternativ erst den Test-Knopf nutzen.
+
+6. PANEL-TEXT FUER DEINE TWITCH-SEITE
+   Unten in der App steht ein fertiger Text mit deinen Preisen ("Kopieren"). Vorlage:
+     BITS-SCHIFFSAKTIONEN - Cheere den genauen Betrag und mein Schiff reagiert:
+     33 Bits - Licht an/aus ... (deine Liste)
+     Nur der genaue Betrag loest aus, 15 Sekunden Abklingzeit. Geht eine Aktion gerade nicht (z. B. zu Fuss keine Triebwerke),
+     passiert nichts. Steht im Stream "Bordsysteme offline", ist die Funktion pausiert.
+   Tipp: Sag deinen Zuschauern, dass Cheers bei "Bordsysteme offline" oder AUS keine Aktion bewirken.
+
+BEENDEN: Das schwarze Fenster schliessen. Einstellungen bleiben erhalten.
+
+SUPPORT
+Fragen und Probleme bitte im SMOKA_TV / Sancho's Panchos Discord: https://discord.com/invite/6tvAMNedAe
+Von CIG gibt es dafuer keinen Support. Poste nie deine Passphrase oder Client-ID.
+
+PROBLEME
+- "Spiel nicht erreichbar": Laeuft Star Citizen, Game Telemetry = Yes, Port 2942, Passphrase aktuell?
+- "Das Spiel bietet keine Aktionen an": "Game Telemetry Actions" im Spiel auf Yes.
+- Twitch lehnt die Client-ID ab: Ist die Anwendung vom Typ "Oeffentlich"? Client-ID ohne Leerzeichen kopiert?
+- Cheer kommt an, aber nichts passiert: Protokoll ganz unten in der App zeigt den Grund (falscher Betrag, Aktion aus, Schiff-Zustand ...).
+- Die Telemetrie-Schnittstelle kann sich mit Spiel-Updates aendern; dann kann es haken.
+
+RECHTLICHES / DATENSCHUTZ
+- Unabhaengiges Fan-Projekt, nicht von CIG. Nicht von Cloud Imperium Games (CIG) oder Roberts Space Industries, nicht von ihnen
+  unterstuetzt. Star Citizen ist eine Marke von CIG. Es sind keine Icons, Bilder oder Key-Art von CIG enthalten.
+- Das Programm nutzt die von CIG fuer Zusatzprogramme freigegebene lokale "Game Telemetry"-Schnittstelle, nur auf Befehl eines
+  Cheers, eine Aktion pro Cheer, keine Schleifen, keine Kampfaktionen (Selbstzerstoerung/Schleudersitz sind fest gesperrt).
+  Bitte halte dich an die "Star Citizen Developer Terms and Licence" von CIG: nur fuer Star Citizen, kostenlos, nicht kommerziell.
+  Gib dieses Paket nur kostenlos weiter, nie hinter einer Bezahl-/Abo-Schranke.
+- Daten: Alles bleibt auf deinem PC (nur 127.0.0.1). Das Programm verbindet sich nur mit Twitch (Anmeldung und Cheer-Ereignisse
+  deines Kanals). Nichts geht an die Ersteller. Dein Twitch-Zugang und die Spiel-Passphrase liegen verschluesselt (Windows-DPAPI)
+  in %APPDATA%\Bits-Schiffsaktionen\ und nie im Programmordner.
+- Drittsoftware und Lizenzen: Ordner "lizenz". Protokolldefinitionen aus zolij/verse-data-gateway (Apache-2.0).
+- Programm wird "wie es ist" ohne Gewaehr bereitgestellt. Beim Einsatz im Stream bitte vorher einmal ausprobieren.
